@@ -4,7 +4,10 @@
       "Bash(git init:*)",
       "Bash(git branch:*)",
       "Bash(git remote add:*)",
-      "Bash(git add:*)"
+      "Bash(git add:*)",
+      "Bash(git commit -m \"$(cat <<''EOF''\nInitial commit: K-Means & KNN Text Classification Project\n\nThis educational ML project demonstrates:\n- Unsupervised learning (K-Means clustering)\n- Supervised learning (KNN classification)\n- Text vectorization using Word2Vec\n- Performance analysis across 54 configurations\n\nFeatures:\n- Auto-generated results sections\n- Last 2 runs comparison in README\n- Comprehensive static documentation\n- Professional project structure\n\nProject by Hadar Wayn (2025)\n\n🤖 Generated with Claude Code\n\nCo-Authored-By: Claude <noreply@anthropic.com>\nEOF\n)\")",
+      "Bash(git push:*)",
+      "Bash(git commit:*)"
     ],
     "deny": [],
     "ask": []
