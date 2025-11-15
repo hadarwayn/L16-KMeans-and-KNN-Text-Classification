@@ -1,0 +1,46 @@
+# Virtual Environment
+.venv/
+venv/
+env/
+.uv/
+
+# Python Cache
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.Python
+*.so
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+.DS_Store
+
+# Secrets and Config
+.env
+config/secrets.json
+*.key
+*api_key*
+*secret*
+
+# Temporary Results (optional - keep examples)
+results/*.txt
+results/*.csv
+# Keep example directory
+!results/examples/
+
+# Run history (generated data)
+run_history.json
+
+# Testing
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Distribution
+dist/
+build/
+*.egg-info/

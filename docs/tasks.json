@@ -1,0 +1,883 @@
+{
+  "project": "L16 - K-Means & KNN Sentiment Classification",
+  "phase": "Phase 2 - Implementation",
+  "status": "Ready to Start",
+  "estimated_total_time": "8-12 hours",
+  "file_structure_plan": {
+    "description": "Complete project directory structure",
+    "structure": [
+      "L16/",
+      "├── main.py                      # Entry point, orchestrates workflow (< 200 lines)",
+      "├── requirements.txt             # Dependencies with exact versions",
+      "├── .gitignore                   # Protect secrets, cache, venv",
+      "├── README.md                    # Auto-generated comprehensive documentation",
+      "├── src/",
+      "│   ├── data_generator.py        # Generate training & test sentences (< 200 lines)",
+      "│   ├── vectorizer.py            # Word2Vec wrapper (< 200 lines)",
+      "│   ├── ml_models.py             # K-Means & KNN implementation (< 200 lines)",
+      "│   └── utils/",
+      "│       ├── __init__.py           # Make utils a package",
+      "│       ├── normalization.py     # 3 normalization methods (< 200 lines)",
+      "│       ├── metrics.py           # 3 distance metrics (< 200 lines)",
+      "│       └── analysis.py          # Result analysis & README generator (< 200 lines)",
+      "├── docs/",
+      "│   ├── PRD.md                   # Product Requirements Document",
+      "│   └── tasks.json               # This file - implementation tasks",
+      "└── results/",
+      "    ├── clustering_results.txt   # K-Means clustering output",
+      "    ├── knn_results.csv          # All 54 KNN classification results",
+      "    └── examples/",
+      "        ├── dataset_sample.txt   # Sample training data",
+      "        └── test_sample.txt      # Sample test data"
+    ]
+  },
+  "tasks": [
+    {
+      "id": 1,
+      "title": "Environment Setup and Directory Structure",
+      "description": "Create project directory structure, initialize .gitignore, create placeholder files, and set up UV virtual environment",
+      "dependencies": [],
+      "priority": "Critical",
+      "complexity": "Low",
+      "estimated_time": "15 minutes",
+      "deliverables": [
+        "Complete directory structure as per file_structure_plan",
+        "Initialized .gitignore with correct entries",
+        "Empty placeholder files (main.py, requirements.txt, README.md)",
+        "All subdirectories created (src/, docs/, results/, results/examples/)",
+        "UV virtual environment created and activated"
+      ],
+      "acceptance_criteria": [
+        "Directory structure matches specification exactly",
+        ".gitignore includes: .venv/, __pycache__/, *.pyc, .env, results/temp/",
+        "UV environment activates successfully: source .venv/bin/activate",
+        "All placeholder files exist and are empty/minimal"
+      ],
+      "commands": [
+        "mkdir -p L16/{src/utils,docs,results/examples}",
+        "cd L16",
+        "touch main.py requirements.txt README.md .gitignore",
+        "touch src/{data_generator.py,vectorizer.py,ml_models.py}",
+        "touch src/utils/{__init__.py,normalization.py,metrics.py,analysis.py}",
+        "touch docs/{PRD.md,tasks.json}",
+        "uv venv",
+        "source .venv/bin/activate"
+      ]
+    },
+    {
+      "id": 2,
+      "title": "Dependencies Installation and requirements.txt",
+      "description": "Define all required packages with exact versions and install via UV",
+      "dependencies": [1],
+      "priority": "Critical",
+      "complexity": "Low",
+      "estimated_time": "10 minutes",
+      "deliverables": [
+        "requirements.txt with exact versions",
+        "All packages successfully installed in UV environment",
+        "Installation verification test passed"
+      ],
+      "acceptance_criteria": [
+        "requirements.txt contains: numpy==1.24.3, gensim==4.3.2 (or lightweight alternative)",
+        "Installation completes without errors",
+        "import numpy and import gensim work in Python shell"
+      ],
+      "file": "requirements.txt",
+      "content_template": "numpy==1.24.3\ngensim==4.3.2\nscipy==1.10.1",
+      "commands": [
+        "# Create requirements.txt with exact versions",
+        "echo 'numpy==1.24.3' > requirements.txt",
+        "echo 'gensim==4.3.2' >> requirements.txt",
+        "echo 'scipy==1.10.1' >> requirements.txt",
+        "# Install using UV (multi-core download)",
+        "uv pip install -r requirements.txt",
+        "# Verify installation",
+        "python -c 'import numpy; print(f\"NumPy version: {numpy.__version__}\")'"
+      ]
+    },
+    {
+      "id": 3,
+      "title": "Sentence Generation Module (data_generator.py)",
+      "description": "Implement sentence generation for training dataset (Task 1.1) and test samples (Task 2.1). Must include user prompts, input validation, and template-based generation.",
+      "dependencies": [2],
+      "priority": "High",
+      "complexity": "Medium",
+      "estimated_time": "1.5 hours",
+      "deliverables": [
+        "get_user_inputs() function - prompts for [x], [k], and domain selection",
+        "generate_training_dataset() function - creates [x] balanced sentences",
+        "generate_test_samples() function - creates [k] test sentences",
+        "5 domain templates with 3 categories each",
+        "Input validation for all user inputs",
+        "Return structured data: (sentences: List[str], labels: List[str])"
+      ],
+      "acceptance_criteria": [
+        "File < 200 lines",
+        "User can select from 5 domains",
+        "Sentences distributed equally across 3 categories (x/3 each)",
+        "Input validation rejects invalid values (x<9, k<3, invalid domain)",
+        "Generated sentences are grammatically correct",
+        "No hardcoded randomness (use random seed for reproducibility)"
+      ],
+      "file": "src/data_generator.py",
+      "key_functions": [
+        "get_user_inputs() -> Tuple[int, int, str]: Prompt user and validate",
+        "generate_training_dataset(count: int, domain: str) -> Tuple[List[str], List[str]]: Return (sentences, labels)",
+        "generate_test_samples(count: int, domain: str) -> Tuple[List[str], List[str]]: Return (sentences, expected_labels)",
+        "_get_domain_templates(domain: str) -> Dict[str, List[str]]: Return category templates",
+        "_validate_inputs(x: int, k: int, domain: str) -> None: Raise errors if invalid"
+      ],
+      "example_domains": {
+        "1_Sentiment": ["Positive", "Negative", "Neutral"],
+        "2_Emotions": ["Happy", "Sad", "Angry"],
+        "3_Categories": ["Animals", "Vehicles", "Technology"],
+        "4_Weather": ["Sunny", "Rainy", "Snowy"],
+        "5_Activities": ["Sports", "Reading", "Cooking"]
+      },
+      "testing": [
+        "Test with x=9, k=3 (minimum values)",
+        "Test with x=30, k=10 (typical values)",
+        "Test invalid inputs (x=5, k=0, domain='invalid')",
+        "Verify equal distribution (x=30 -> 10 per category)"
+      ]
+    },
+    {
+      "id": 4,
+      "title": "Word2Vec Vectorization Module (vectorizer.py)",
+      "description": "Implement text-to-vector conversion using pre-trained Word2Vec or lightweight mock. Must handle missing words gracefully.",
+      "dependencies": [2],
+      "priority": "High",
+      "complexity": "Medium",
+      "estimated_time": "1 hour",
+      "deliverables": [
+        "SentenceVectorizer class or functions",
+        "Load pre-trained Word2Vec model (Gensim) OR create mock for testing",
+        "sentence_to_vector() function - average word vectors",
+        "Handle missing words (use mean vector or zero vector)",
+        "Vectorize batch of sentences efficiently"
+      ],
+      "acceptance_criteria": [
+        "File < 200 lines",
+        "Vectorization uses NumPy operations (no loops over words)",
+        "Returns consistent vector dimensions (e.g., 100D or 300D)",
+        "Handles missing words without crashing",
+        "Can process 100 sentences in < 10 seconds"
+      ],
+      "file": "src/vectorizer.py",
+      "key_functions": [
+        "load_word2vec_model() -> KeyedVectors: Load pre-trained model or mock",
+        "sentence_to_vector(sentence: str, model) -> np.ndarray: Convert sentence to vector",
+        "vectorize_sentences(sentences: List[str], model) -> np.ndarray: Batch vectorization (shape: n_sentences × vector_dim)",
+        "_handle_missing_word() -> np.ndarray: Return fallback vector for unknown words"
+      ],
+      "implementation_options": [
+        "Option A (Preferred): Use gensim.downloader.load('word2vec-google-news-300') - 1.6GB download",
+        "Option B (Lightweight): Use gensim 'glove-wiki-gigaword-50' - 65MB",
+        "Option C (Mock): Create random consistent vectors for testing (no download)"
+      ],
+      "testing": [
+        "Test single sentence vectorization",
+        "Test batch vectorization (10 sentences)",
+        "Test sentence with unknown words",
+        "Verify output shape: (n_sentences, vector_dim)"
+      ]
+    },
+    {
+      "id": 5,
+      "title": "Normalization Module (utils/normalization.py)",
+      "description": "Implement 3 normalization methods using NumPy vectorization: Z-Score, Min-Max, IQR-based. Must apply same parameters to train and test data.",
+      "dependencies": [2],
+      "priority": "Medium",
+      "complexity": "Medium",
+      "estimated_time": "1 hour",
+      "deliverables": [
+        "z_score_normalization() function",
+        "min_max_normalization() function",
+        "iqr_normalization() function",
+        "Fit-transform pattern (calculate params on train, apply to test)",
+        "All implementations vectorized with NumPy"
+      ],
+      "acceptance_criteria": [
+        "File < 200 lines",
+        "All functions use NumPy vectorization (no Python loops)",
+        "Z-Score: (X - mean) / std",
+        "Min-Max: (X - min) / (max - min)",
+        "IQR: (X - Q1) / (Q3 - Q1), clip outliers",
+        "Handle edge cases (std=0, max=min)",
+        "Functions work on 2D arrays (n_samples × n_features)"
+      ],
+      "file": "src/utils/normalization.py",
+      "key_functions": [
+        "z_score_normalize(X_train: np.ndarray, X_test: np.ndarray) -> Tuple[np.ndarray, np.ndarray]: Return normalized train and test",
+        "min_max_normalize(X_train: np.ndarray, X_test: np.ndarray) -> Tuple[np.ndarray, np.ndarray]",
+        "iqr_normalize(X_train: np.ndarray, X_test: np.ndarray) -> Tuple[np.ndarray, np.ndarray]"
+      ],
+      "formulas": {
+        "z_score": "X_norm = (X - μ) / σ, where μ=mean, σ=std",
+        "min_max": "X_norm = (X - X_min) / (X_max - X_min)",
+        "iqr": "X_norm = (X - Q1) / (Q3 - Q1), then clip to [-3, 3]"
+      },
+      "testing": [
+        "Test with simple array: [[1,2,3], [4,5,6]]",
+        "Verify train and test use same parameters",
+        "Test edge case: constant feature (std=0)",
+        "Verify output range for Min-Max: [0, 1]"
+      ]
+    },
+    {
+      "id": 6,
+      "title": "Distance Metrics Module (utils/metrics.py)",
+      "description": "Implement 3 distance metrics using NumPy vectorization: Euclidean (L2), Manhattan (L1), Chebyshev (L∞). Must calculate all pairwise distances efficiently.",
+      "dependencies": [2],
+      "priority": "Medium",
+      "complexity": "Medium",
+      "estimated_time": "1 hour",
+      "deliverables": [
+        "euclidean_distance() function (L2 norm)",
+        "manhattan_distance() function (L1 norm)",
+        "chebyshev_distance() function (L∞ norm)",
+        "Pairwise distance calculation (all test vs all train)",
+        "All implementations vectorized with NumPy"
+      ],
+      "acceptance_criteria": [
+        "File < 200 lines",
+        "All functions use NumPy broadcasting (no loops)",
+        "Input: test_vectors (n_test × n_features), train_vectors (n_train × n_features)",
+        "Output: distance matrix (n_test × n_train)",
+        "Euclidean: sqrt(sum((x - y)^2))",
+        "Manhattan: sum(|x - y|)",
+        "Chebyshev: max(|x - y|)"
+      ],
+      "file": "src/utils/metrics.py",
+      "key_functions": [
+        "euclidean_distance(test: np.ndarray, train: np.ndarray) -> np.ndarray: Return distance matrix",
+        "manhattan_distance(test: np.ndarray, train: np.ndarray) -> np.ndarray",
+        "chebyshev_distance(test: np.ndarray, train: np.ndarray) -> np.ndarray",
+        "calculate_distances(test: np.ndarray, train: np.ndarray, metric: str) -> np.ndarray: Unified interface"
+      ],
+      "vectorization_example": "# Use broadcasting: test[:, None, :] - train[None, :, :] creates 3D array",
+      "testing": [
+        "Test with 2D points: test=[[0,0]], train=[[1,0],[0,1]]",
+        "Verify Euclidean: [1.0, 1.0]",
+        "Verify Manhattan: [1.0, 1.0]",
+        "Verify output shape: (n_test, n_train)"
+      ]
+    },
+    {
+      "id": 7,
+      "title": "K-Means Clustering Implementation (ml_models.py Part 1)",
+      "description": "Implement K-Means clustering algorithm with k=3 using NumPy vectorization. Must return cluster assignments and centroids.",
+      "dependencies": [4, 6],
+      "priority": "High",
+      "complexity": "Medium-High",
+      "estimated_time": "1.5 hours",
+      "deliverables": [
+        "KMeans class or functions",
+        "Initialize centroids (k-means++ or random)",
+        "Iterative assignment and update steps",
+        "Convergence check",
+        "Return cluster labels and final centroids"
+      ],
+      "acceptance_criteria": [
+        "Uses NumPy vectorization (no loops over samples)",
+        "k=3 hardcoded (as per PRD)",
+        "Converges within 100 iterations or tolerance=1e-4",
+        "Returns cluster_labels (array of 0,1,2) and centroids (3 × n_features)",
+        "Handles edge case: empty cluster (reassign to farthest point)"
+      ],
+      "file": "src/ml_models.py",
+      "key_functions": [
+        "kmeans_cluster(X: np.ndarray, k: int = 3, max_iters: int = 100) -> Tuple[np.ndarray, np.ndarray]: Return (labels, centroids)",
+        "_initialize_centroids(X: np.ndarray, k: int) -> np.ndarray: K-means++ initialization",
+        "_assign_clusters(X: np.ndarray, centroids: np.ndarray) -> np.ndarray: Assign each point to nearest centroid",
+        "_update_centroids(X: np.ndarray, labels: np.ndarray, k: int) -> np.ndarray: Recalculate centroids"
+      ],
+      "algorithm_steps": [
+        "1. Initialize k=3 centroids randomly or with k-means++",
+        "2. Assign each point to nearest centroid (use euclidean_distance)",
+        "3. Update centroids as mean of assigned points",
+        "4. Repeat steps 2-3 until convergence or max_iters",
+        "5. Return final labels and centroids"
+      ],
+      "testing": [
+        "Test with simple 2D data: 3 clusters visually separable",
+        "Verify output labels are 0, 1, or 2",
+        "Verify centroids shape: (3, n_features)",
+        "Test convergence: should stop before max_iters on well-separated data"
+      ]
+    },
+    {
+      "id": 8,
+      "title": "KNN Classification Implementation (ml_models.py Part 2)",
+      "description": "Implement K-Nearest Neighbors classification algorithm. Must support k=3 and k=5, multiple distance metrics, and return majority vote predictions.",
+      "dependencies": [5, 6, 7],
+      "priority": "Critical",
+      "complexity": "High",
+      "estimated_time": "2 hours",
+      "deliverables": [
+        "KNN class or functions",
+        "Support for k=3 and k=5",
+        "Use provided distance metric function",
+        "Majority vote for classification",
+        "Handle ties (choose first label alphabetically)",
+        "Batch prediction (all test samples at once)"
+      ],
+      "acceptance_criteria": [
+        "Uses vectorized distance calculation from metrics.py",
+        "No loops over test samples (batch processing)",
+        "Returns predictions array (length = n_test_samples)",
+        "Handles k=3 and k=5 correctly",
+        "Works with both category labels (strings) and cluster IDs (integers)"
+      ],
+      "file": "src/ml_models.py",
+      "key_functions": [
+        "knn_classify(X_train: np.ndarray, y_train: np.ndarray, X_test: np.ndarray, k: int, distance_fn) -> np.ndarray: Return predictions",
+        "_find_k_nearest(distances: np.ndarray, k: int) -> np.ndarray: Return indices of k nearest neighbors",
+        "_majority_vote(labels: np.ndarray) -> Any: Return most common label"
+      ],
+      "algorithm_steps": [
+        "1. Calculate distances between all test and train samples (use distance_fn)",
+        "2. For each test sample, find k nearest neighbors (np.argsort)",
+        "3. Get labels of k nearest neighbors",
+        "4. Majority vote: most common label wins",
+        "5. Return predictions array"
+      ],
+      "testing": [
+        "Test with known data: train=[[0,0],[1,1],[2,2]], labels=['A','B','C'], test=[[0.5,0.5]]",
+        "Expected prediction with k=1: 'A' or 'B' (depending on distance)",
+        "Test tie-breaking: k=2, two neighbors with different labels",
+        "Verify batch prediction: 10 test samples predicted at once"
+      ]
+    },
+    {
+      "id": 9,
+      "title": "Result Analysis and Comparison Logic (utils/analysis.py Part 1)",
+      "description": "Implement functions to compare K-Means clusters vs True Labels, calculate accuracy, and identify misclassifications.",
+      "dependencies": [7],
+      "priority": "Medium",
+      "complexity": "Medium",
+      "estimated_time": "1 hour",
+      "deliverables": [
+        "compare_clusters_to_labels() function",
+        "calculate_clustering_accuracy() function",
+        "generate_confusion_matrix() function",
+        "identify_misclassifications() function",
+        "explain_misclassifications() function (text generation)"
+      ],
+      "acceptance_criteria": [
+        "Correctly maps cluster IDs (0,1,2) to category labels (A,B,C)",
+        "Calculates accuracy as percentage of correct matches",
+        "Generates 3×3 confusion matrix (True vs Predicted)",
+        "Identifies specific sentences that were misclassified",
+        "Provides explanations for why misclassifications occurred"
+      ],
+      "file": "src/utils/analysis.py",
+      "key_functions": [
+        "analyze_clustering(sentences: List[str], true_labels: List[str], cluster_labels: np.ndarray) -> Dict: Return analysis results",
+        "_map_clusters_to_categories(true_labels: List[str], cluster_labels: np.ndarray) -> Dict[int, str]: Best mapping",
+        "calculate_accuracy(true: np.ndarray, predicted: np.ndarray) -> float: Return accuracy %",
+        "generate_confusion_matrix(true: List[str], predicted: List[str]) -> np.ndarray: Return 3×3 matrix"
+      ],
+      "testing": [
+        "Test perfect clustering: labels=[A,A,B,B,C,C], clusters=[0,0,1,1,2,2]",
+        "Expected accuracy: 100%",
+        "Test mixed clustering: labels=[A,B,C], clusters=[0,0,0]",
+        "Expected accuracy: 33% (only one correct)"
+      ]
+    },
+    {
+      "id": 10,
+      "title": "KNN Evaluation Matrix Runner (main.py Part 1)",
+      "description": "Implement the orchestration logic to run all 54 KNN classification scenarios (3 norms × 3 distances × 2 k-values × 3 approaches) and store results.",
+      "dependencies": [8, 9],
+      "priority": "Critical",
+      "complexity": "High",
+      "estimated_time": "2 hours",
+      "deliverables": [
+        "run_knn_evaluation_matrix() function",
+        "Loop over 3 normalization methods",
+        "Loop over 3 distance metrics",
+        "Loop over k=3 and k=5",
+        "Classify using True Labels, K-Means Clusters, and compare",
+        "Store all results in structured format (dict or DataFrame-like)"
+      ],
+      "acceptance_criteria": [
+        "Exactly 54 classification results generated",
+        "Results include: test_sentence, expected_category, kmeans_cluster, all 18 prediction combinations",
+        "No code duplication (use nested loops or list comprehensions)",
+        "Results stored in memory efficiently",
+        "Total execution time < 30 seconds for 10 test samples"
+      ],
+      "file": "main.py",
+      "key_functions": [
+        "run_knn_matrix(train_vectors, train_labels_true, train_labels_kmeans, test_vectors, test_labels_expected, k_values, norms, distances) -> List[Dict]: Return all results"
+      ],
+      "pseudo_code": [
+        "for norm_method in ['zscore', 'minmax', 'iqr']:",
+        "    X_train_norm, X_test_norm = normalize(X_train, X_test, norm_method)",
+        "    for distance_metric in ['euclidean', 'manhattan', 'chebyshev']:",
+        "        for k in [3, 5]:",
+        "            predictions_true = knn_classify(X_train_norm, y_train_true, X_test_norm, k, distance_metric)",
+        "            predictions_kmeans = knn_classify(X_train_norm, y_train_kmeans, X_test_norm, k, distance_metric)",
+        "            store_results(norm_method, distance_metric, k, predictions_true, predictions_kmeans)"
+      ],
+      "testing": [
+        "Run with minimal data: 9 train sentences, 3 test sentences",
+        "Verify 54 results generated",
+        "Check result format matches specification",
+        "Verify execution completes in < 30 seconds"
+      ]
+    },
+    {
+      "id": 11,
+      "title": "README Auto-Generation Logic (utils/analysis.py Part 2)",
+      "description": "Implement comprehensive README.md generation with all required sections: methodology, results tables, analysis, and learning insights.",
+      "dependencies": [9, 10],
+      "priority": "Critical",
+      "complexity": "High",
+      "estimated_time": "2.5 hours",
+      "deliverables": [
+        "generate_readme() function",
+        "All 13 required README sections (as per PRD)",
+        "Markdown formatting (tables, headers, code blocks)",
+        "Non-technical explanations of ML concepts",
+        "Automatic analysis of best/worst configurations",
+        "Sentence-level misclassification explanations"
+      ],
+      "acceptance_criteria": [
+        "README.md contains all sections in correct order",
+        "Tables are properly formatted in Markdown",
+        "Methodology explanations are non-technical friendly",
+        "Analysis explains WHY results occurred",
+        "README is readable on GitHub",
+        "File generated automatically (no manual editing required)"
+      ],
+      "file": "src/utils/analysis.py",
+      "key_functions": [
+        "generate_readme(dataset_info, clustering_results, knn_results, config) -> str: Return complete README markdown",
+        "_format_results_table(results: List[Dict]) -> str: Generate markdown table",
+        "_explain_methodology(section: str) -> str: Non-technical explanations",
+        "_analyze_best_worst_configs(results: List[Dict]) -> str: Identify top performers",
+        "_explain_misclassifications(results: List[Dict]) -> str: Sentence-level analysis"
+      ],
+      "readme_sections": [
+        "1. Project Title & Abstract",
+        "2. Project Overview & Goals",
+        "3. Dataset Description (with examples)",
+        "4. K-Means Clustering Results (confusion matrix + analysis)",
+        "5. Test Data Description",
+        "6. Methodology (Word2Vec, Normalization, Distances, K-Means, KNN)",
+        "7. KNN Classification Results (complete table)",
+        "8. Detailed Analysis (best configs, why they worked)",
+        "9. Key Learnings",
+        "10. How to Run",
+        "11. Files and Structure",
+        "12. Requirements",
+        "13. Author & License"
+      ],
+      "testing": [
+        "Generate README with minimal data",
+        "Verify all sections present",
+        "Check markdown syntax is valid",
+        "Test on GitHub markdown preview"
+      ]
+    },
+    {
+      "id": 12,
+      "title": "Main Orchestration and User Interaction (main.py Part 2)",
+      "description": "Complete the main.py entry point: user prompts, call all modules in correct order, display progress, handle errors, and generate final README.",
+      "dependencies": [3, 4, 7, 8, 10, 11],
+      "priority": "Critical",
+      "complexity": "Medium",
+      "estimated_time": "1.5 hours",
+      "deliverables": [
+        "Complete main() function",
+        "User prompts with input validation",
+        "Progress indicators (print statements)",
+        "Error handling (try-except blocks)",
+        "Call all modules in correct sequence",
+        "Write README.md to file",
+        "Save intermediate results to results/ directory"
+      ],
+      "acceptance_criteria": [
+        "main.py < 200 lines",
+        "User experience is smooth (clear prompts, feedback)",
+        "Errors are caught and explained helpfully",
+        "README.md is written to root directory",
+        "Results files saved to results/",
+        "Program completes successfully end-to-end"
+      ],
+      "file": "main.py",
+      "execution_flow": [
+        "1. Print welcome message",
+        "2. Get user inputs (x, k, domain) via data_generator",
+        "3. Generate training dataset",
+        "4. Load Word2Vec model and vectorize training data",
+        "5. Run K-Means clustering (k=3)",
+        "6. Analyze clustering results",
+        "7. Generate test samples",
+        "8. Vectorize test data",
+        "9. Run KNN evaluation matrix (54 configurations)",
+        "10. Generate comprehensive README",
+        "11. Write README.md to file",
+        "12. Save results to results/ directory",
+        "13. Print completion message with file paths"
+      ],
+      "error_handling": [
+        "Catch ValueError for invalid user inputs",
+        "Catch FileNotFoundError for Word2Vec model",
+        "Catch MemoryError for large datasets",
+        "Provide helpful error messages"
+      ],
+      "testing": [
+        "Run end-to-end with x=30, k=10",
+        "Verify README.md generated in root",
+        "Verify results saved in results/",
+        "Test with invalid inputs (negative numbers)"
+      ]
+    },
+    {
+      "id": 13,
+      "title": "Result Files and Examples",
+      "description": "Create example output files in results/ directory: clustering results, KNN results CSV, sample datasets.",
+      "dependencies": [12],
+      "priority": "Medium",
+      "complexity": "Low",
+      "estimated_time": "30 minutes",
+      "deliverables": [
+        "clustering_results.txt with formatted output",
+        "knn_results.csv with all 54 classification results",
+        "dataset_sample.txt with training data examples",
+        "test_cases": [
+        "Minimum: x=9, k=3, domain=Sentiment",
+        "Typical: x=30, k=10, domain=Emotions",
+        "Large: x=100, k=20, domain=Categories",
+        "All domains: Test each of 5 domains",
+        "Edge cases: x=300 (near max), k=50 (max)"
+      ],
+      "validation_checklist": [
+        "✓ Dataset generation creates equal distribution",
+        "✓ Vectorization completes without errors",
+        "✓ K-Means converges successfully",
+        "✓ All 54 KNN configs execute",
+        "✓ README contains all required sections",
+        "✓ Result files saved correctly",
+        "✓ No Python loops in data processing code",
+        "✓ All files < 200 lines"
+      ]
+    },
+    {
+      "id": 15,
+      "title": "Documentation Refinement",
+      "description": "Review and enhance all documentation: docstrings, comments, README formatting, and PRD/tasks.json updates if needed.",
+      "dependencies": [14],
+      "priority": "Medium",
+      "complexity": "Low",
+      "estimated_time": "45 minutes",
+      "deliverables": [
+        "All functions have comprehensive docstrings",
+        "Complex NumPy operations have explanatory comments",
+        "README markdown is properly formatted",
+        "Code comments are non-technical friendly where appropriate",
+        "Update PRD/tasks.json if requirements changed during implementation"
+      ],
+      "acceptance_criteria": [
+        "Every function has docstring with: purpose, params, return, example",
+        "NumPy vectorization is explained in comments",
+        "README displays correctly on GitHub",
+        "No spelling or grammar errors",
+        "Documentation matches actual implementation"
+      ],
+      "documentation_standards": [
+        "Docstring format: Google style or NumPy style",
+        "Comment complex algorithms: why, not just what",
+        "Use type hints consistently",
+        "Explain non-obvious NumPy operations"
+      ]
+    },
+    {
+      "id": 16,
+      "title": "Performance Optimization",
+      "description": "Profile code execution, identify bottlenecks, and optimize to meet < 2 minute benchmark.",
+      "dependencies": [14],
+      "priority": "Medium",
+      "complexity": "Medium",
+      "estimated_time": "1 hour",
+      "deliverables": [
+        "Profile execution time for each module",
+        "Optimize slow functions (target: vectorization improvements)",
+        "Pre-compute and cache where possible",
+        "Reduce redundant calculations",
+        "Verify < 2 minute total execution (x=100, k=20)"
+      ],
+      "acceptance_criteria": [
+        "Full execution completes in < 2 minutes",
+        "No unnecessary re-vectorization",
+        "Distance calculations are batched",
+        "Normalized vectors computed once per configuration",
+        "Word2Vec model loaded once (not per sentence)"
+      ],
+      "optimization_targets": [
+        "Vectorization: Batch all train sentences at once",
+        "Normalization: Pre-compute for all 3 methods, reuse",
+        "Distances: Calculate once per norm-distance combo",
+        "KNN: Vectorize neighbor finding (no loops)",
+        "README: Build string incrementally, not concatenate repeatedly"
+      ],
+      "profiling_commands": [
+        "python -m cProfile -o profile.stats main.py",
+        "python -c 'import pstats; p = pstats.Stats(\"profile.stats\"); p.sort_stats(\"cumulative\").print_stats(20)'"
+      ]
+    },
+    {
+      "id": 17,
+      "title": "GitHub Upload Preparation",
+      "description": "Prepare project for GitHub: verify .gitignore, create initial commit instructions, and test git workflow.",
+      "dependencies": [15, 16],
+      "priority": "High",
+      "complexity": "Low",
+      "estimated_time": "30 minutes",
+      "deliverables": [
+        "Verify .gitignore excludes venv, cache, secrets",
+        "Create git initialization instructions",
+        "Test git add/commit/push workflow",
+        "Verify all necessary files are tracked",
+        "Add GitHub repository creation instructions to README"
+      ],
+      "acceptance_criteria": [
+        ".gitignore prevents committing: .venv/, __pycache__/, *.pyc",
+        "Git instructions are tested and working",
+        "README includes GitHub upload section",
+        "All source files, docs, and results/examples are tracked",
+        "Actual result files (clustering_results.txt, knn_results.csv) are NOT tracked (optional: add results/*.txt to .gitignore)"
+      ],
+      "file": ".gitignore",
+      "gitignore_required_entries": [
+        "# Virtual Environment",
+        ".venv/",
+        "venv/",
+        "env/",
+        "",
+        "# Python Cache",
+        "__pycache__/",
+        "*.pyc",
+        "*.pyo",
+        "*.pyd",
+        ".Python",
+        "",
+        "# IDE",
+        ".vscode/",
+        ".idea/",
+        "*.swp",
+        "*.swo",
+        "",
+        "# Temporary Results (optional - user decides)",
+        "results/*.txt",
+        "results/*.csv",
+        "# Keep example files",
+        "!results/examples/"
+      ],
+      "git_instructions_for_readme": [
+        "## Uploading to GitHub",
+        "",
+        "### From WSL/Linux Terminal:",
+        "```bash",
+        "# Navigate to project directory",
+        "cd /mnt/c/2025AIDEV/L16",
+        "",
+        "# Initialize git repository",
+        "git init",
+        "",
+        "# Add all files",
+        "git add .",
+        "",
+        "# Create initial commit",
+        "git commit -m \"Initial commit: K-Means & KNN text classification project\"",
+        "",
+        "# Create new repository on GitHub (via web browser)",
+        "# Then connect to it:",
+        "git remote add origin https://github.com/YOUR_USERNAME/L16-KMeans-KNN.git",
+        "",
+        "# Push to GitHub",
+        "git branch -M main",
+        "git push -u origin main",
+        "```",
+        "",
+        "### Verify Upload:",
+        "1. Go to your GitHub repository URL",
+        "2. Verify README.md displays correctly",
+        "3. Check that src/, docs/, results/examples/ are present",
+        "4. Confirm .venv/ and __pycache__/ are NOT uploaded"
+      ]
+    },
+    {
+      "id": 18,
+      "title": "Final Integration Test and Polish",
+      "description": "Run complete end-to-end test, verify all deliverables, polish user experience, and prepare for submission/showcase.",
+      "dependencies": [17],
+      "priority": "Critical",
+      "complexity": "Low",
+      "estimated_time": "1 hour",
+      "deliverables": [
+        "Complete end-to-end test from fresh environment",
+        "Verify all success criteria from PRD",
+        "Polish user prompts and output messages",
+        "Create sample run with screenshots/output for demonstration",
+        "Final README review for typos and clarity"
+      ],
+      "acceptance_criteria": [
+        "Fresh UV environment setup works flawlessly",
+        "All 18 tasks completed successfully",
+        "Project meets all PRD success criteria",
+        "README is professional and comprehensive",
+        "Code is clean, documented, and optimized",
+        "Ready for GitHub showcase and portfolio"
+      ],
+      "final_checklist": [
+        "✓ Directory structure matches specification",
+        "✓ All files < 200 lines (verify with wc -l src/*.py)",
+        "✓ requirements.txt has exact versions",
+        "✓ .gitignore protects secrets and cache",
+        "✓ NumPy vectorization used throughout (no loops)",
+        "✓ UV environment documented",
+        "✓ README auto-generated with all sections",
+        "✓ 54 KNN configurations execute correctly",
+        "✓ Results analyzed and explained",
+        "✓ Performance < 2 minutes",
+        "✓ GitHub upload instructions provided",
+        "✓ Code quality professional",
+        "✓ Documentation non-technical friendly"
+      ],
+      "demonstration_run": [
+        "Execute: python main.py",
+        "Input: x=30, k=10, domain=Sentiment",
+        "Verify: README.md generated with complete analysis",
+        "Verify: results/ directory populated",
+        "Take screenshots of: user prompts, K-Means results, KNN table excerpt",
+        "Document total execution time"
+      ],
+      "success_validation": [
+        "All PRD objectives achieved ✓",
+        "All technical requirements met ✓",
+        "All documentation complete ✓",
+        "All performance benchmarks passed ✓",
+        "Project ready for showcase ✓"
+      ]
+    }
+  ],
+  "implementation_notes": {
+    "critical_reminders": [
+      "🚨 NEVER use Python loops for array operations - ALWAYS use NumPy vectorization",
+      "🚨 EVERY file MUST be < 200 lines - split if exceeded",
+      "🚨 UV virtual environment is MANDATORY (not conda, not venv)",
+      "🚨 README MUST be auto-generated (no manual editing after generation)",
+      "🚨 All 54 KNN configurations MUST execute (3×3×2×3 = 54 results)",
+      "🚨 Documentation MUST be non-technical friendly",
+      "🚨 requirements.txt MUST have exact versions (e.g., numpy==1.24.3)"
+    ],
+    "development_best_practices": [
+      "Start with Task 1, proceed sequentially",
+      "Test each module independently before integration",
+      "Commit frequently with descriptive messages",
+      "Use print statements to show progress to user",
+      "Handle errors gracefully with helpful messages",
+      "Comment complex NumPy operations for learning",
+      "Keep functions small and focused (single responsibility)"
+    ],
+    "common_pitfalls_to_avoid": [
+      "❌ Using loops instead of NumPy vectorization",
+      "❌ Forgetting to normalize test data with training parameters",
+      "❌ Calculating distances multiple times unnecessarily",
+      "❌ Loading Word2Vec model multiple times",
+      "❌ Hardcoding file paths (use relative paths)",
+      "❌ Not handling missing words in Word2Vec",
+      "❌ Forgetting to seed random for reproducibility",
+      "❌ Creating files > 200 lines"
+    ],
+    "numpy_vectorization_examples": {
+      "bad_loop": "for i in range(len(arr)): result.append(arr[i] * 2)",
+      "good_vectorized": "result = arr * 2",
+      "bad_nested_loop": "for test in test_data: for train in train_data: dist = ...",
+      "good_broadcasting": "distances = np.linalg.norm(test_data[:, None] - train_data, axis=2)"
+    }
+  },
+  "time_estimates": {
+    "phase_1_setup": "Tasks 1-2: 25 minutes",
+    "phase_2_data_generation": "Tasks 3-4: 2.5 hours",
+    "phase_3_ml_algorithms": "Tasks 5-8: 5.5 hours",
+    "phase_4_analysis": "Tasks 9-11: 5.5 hours",
+    "phase_5_integration": "Tasks 12-13: 2 hours",
+    "phase_6_testing": "Tasks 14-16: 3.25 hours",
+    "phase_7_finalization": "Tasks 17-18: 1.5 hours",
+    "total_estimated": "20.25 hours (can be compressed to 10-12 with experience)"
+  },
+  "dependencies_graph": {
+    "description": "Visual representation of task dependencies",
+    "critical_path": "1 → 2 → 3 → 4 → 7 → 8 → 10 → 11 → 12 → 14 → 15/16 → 17 → 18",
+    "parallel_opportunities": [
+      "Tasks 5, 6 can be done in parallel after Task 2",
+      "Tasks 15, 16 can be done in parallel after Task 14"
+    ]
+  },
+  "completion_criteria": {
+    "description": "Project is complete when all criteria are met",
+    "must_haves": [
+      "All 18 tasks completed",
+      "All PRD success criteria achieved",
+      "All files < 200 lines",
+      "NumPy vectorization throughout",
+      "README auto-generated and comprehensive",
+      "54 KNN configurations execute successfully",
+      "Performance < 2 minutes",
+      "GitHub upload ready"
+    ],
+    "nice_to_haves": [
+      "Visualization of clusters (future enhancement)",
+      "Interactive parameter selection",
+      "Comparison with scikit-learn implementations"
+    ]
+  }
+}sample.txt with test data examples"
+      ],
+      "acceptance_criteria": [
+        "Files are human-readable",
+        "CSV has proper headers",
+        "Examples show diverse cases (correct and incorrect predictions)",
+        "Files referenced correctly in README"
+      ],
+      "file_paths": [
+        "results/clustering_results.txt",
+        "results/knn_results.csv",
+        "results/examples/dataset_sample.txt",
+        "results/examples/test_sample.txt"
+      ],
+      "testing": [
+        "Open each file and verify format",
+        "Check CSV can be opened in Excel/LibreOffice",
+        "Verify file paths work on GitHub"
+      ]
+    },
+    {
+      "id": 14,
+      "title": "Testing and Validation",
+      "description": "Run comprehensive tests with different input combinations, verify outputs, and fix any bugs.",
+      "dependencies": [12, 13],
+      "priority": "High",
+      "complexity": "Medium",
+      "estimated_time": "1.5 hours",
+      "deliverables": [
+        "Test with minimum inputs (x=9, k=3)",
+        "Test with typical inputs (x=30, k=10)",
+        "Test with maximum inputs (x=300, k=50)",
+        "Test all 5 domain options",
+        "Verify performance benchmarks (< 2 minutes total)",
+        "Fix bugs and edge cases"
+      ],
+      "acceptance_criteria": [
+        "All tests pass without errors",
+        "Results are consistent and reproducible",
+        "Performance meets benchmarks",
+        "README is generated correctly in all cases",
+        "Code handles edge cases gracefully"
+      ],
+      "test_
